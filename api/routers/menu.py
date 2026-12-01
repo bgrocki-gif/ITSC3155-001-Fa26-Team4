@@ -1,17 +1,13 @@
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
 from ..controllers import menu as controller
 from ..schemas import menu as schema
 from ..dependencies.database import get_db
-
 
 router = APIRouter(
     tags=["Menus"],
     prefix="/menus"
 )
-
 
 @router.post("/", response_model=schema.Menu)
 def create(request: schema.MenuCreate, db: Session = Depends(get_db)):
