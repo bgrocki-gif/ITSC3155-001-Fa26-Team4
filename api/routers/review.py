@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from ..controllers import review as controller
-from ..schemas import review as schema
-from ..dependencies.database import get_db
 
+from ..controllers import review as controller
+from ..dependencies.database import get_db
+from ..schemas import review as schema
 
 router = APIRouter(
     tags=["Reviews"],
-    prefix="/reviews"
+    prefix="/reviews",
 )
 
 
@@ -23,6 +23,20 @@ def read_all(db: Session = Depends(get_db)):
     return controller.read_all(db)
 
 
+# DISSATISFACTION & POPULARITY INSIGHTS
+@router.get("/insights")
+def dissatisfaction_insights(
+    max_rating: float = Query(default=3.0, ge=0.0, le=5.0),
+    limit: int = Query(default=10, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    return controller.dissatisfaction_insights(
+        db=db,
+        max_rating=max_rating,
+        limit=limit,
+    )
+
+
 # READ ONE
 @router.get("/{review_id}", response_model=schema.Review)
 def read_one(review_id: int, db: Session = Depends(get_db)):
@@ -35,7 +49,7 @@ def update(review_id: int, request: schema.ReviewUpdate, db: Session = Depends(g
     return controller.update(
         db=db,
         request=request,
-        review_id=review_id
+        review_id=review_id,
     )
 
 
