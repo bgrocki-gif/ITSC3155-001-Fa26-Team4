@@ -7,7 +7,8 @@ from . import (
     menu,
     menu_category,
     menu_item,
-    order_item
+    order_item,
+    menu_item_resource
 )
 
 from ..dependencies.database import engine
@@ -23,3 +24,4 @@ def index():
     menu_category.Base.metadata.create_all(engine)
     menu_item.Base.metadata.create_all(engine)
     order_item.Base.metadata.create_all(engine)
+    menu_item_resource.Base.metadata.create_all(engine)
