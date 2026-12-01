@@ -1,12 +1,16 @@
-from fastapi import APIRouter, Depends
+from datetime import date
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
+
 from ..controllers import order as controller
-from ..schemas import order as schema
 from ..dependencies.database import get_db
+from ..schemas import order as schema
 
 router = APIRouter(
-    tags=['Orders'],
-    prefix="/orders"
+    tags=["Orders"],
+    prefix="/orders",
 )
 
 
@@ -18,6 +22,30 @@ def create(request: schema.OrderCreate, db: Session = Depends(get_db)):
 @router.get("/", response_model=list[schema.Order])
 def read_all(db: Session = Depends(get_db)):
     return controller.read_all(db)
+
+
+@router.get("/range", response_model=list[schema.Order])
+def read_by_date_range(
+    start_date: Optional[date] = Query(default=None),
+    end_date: Optional[date] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    return controller.read_by_date_range(
+        db=db, start_date=start_date, end_date=end_date
+    )
+
+
+@router.get("/revenue/daily")
+def get_daily_revenue(
+    target_date: date = Query(default_factory=date.today),
+    db: Session = Depends(get_db),
+):
+    return controller.daily_revenue(db=db, target_date=target_date)
+
+
+@router.get("/{order_id}/details")
+def read_details(order_id: int, db: Session = Depends(get_db)):
+    return controller.read_details(db=db, order_id=order_id)
 
 
 @router.get("/{order_id}", response_model=schema.Order)
