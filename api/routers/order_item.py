@@ -12,7 +12,7 @@ router = APIRouter(
 
 
 # CREATE
-@router.post("/", response_model=schema.OrderItem)
+@router.post("/", response_model=schema.OrderItem, description="Checks ingredient availability and deducts inventory before creating the order item.")
 def create(request: schema.OrderItemCreate, db: Session = Depends(get_db)):
     return controller.create(db=db, request=request)
 
