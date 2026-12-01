@@ -6,7 +6,7 @@ from ..dependencies.database import get_db
 
 router = APIRouter(
     tags=["Menu Categories"],
-    prefix="/menu_category"
+    prefix="/menu_categories"
 )
 
 @router.post("/", response_model=schema.MenuCategory)
