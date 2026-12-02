@@ -9,6 +9,7 @@ class MenuItemBase(BaseModel):
     price: float
     calories: int
     available: bool = True
+    dietary_tags: Optional[str] = None
 
 class MenuItemCreate(MenuItemBase):
     pass
@@ -21,6 +22,7 @@ class MenuItemUpdate(BaseModel):
     price: Optional[float] = None
     calories: Optional[int] = None
     available: Optional[bool] = None
+    dietary_tags: Optional[str] = None
 
 class MenuItem(MenuItemBase):
     item_id: int

@@ -13,3 +13,5 @@ class MenuItem(Base):
     price = Column(Numeric(10, 2), nullable=False)
     calories = Column(Integer, nullable=False)
     available = Column(Boolean, nullable=False, default=True)
+    # Comma-separated tags, e.g. "vegetarian,gluten-free"
+    dietary_tags = Column(String(255), nullable=True)

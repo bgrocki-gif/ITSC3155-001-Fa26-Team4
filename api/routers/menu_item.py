@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends
+from typing import Optional
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from ..controllers import menu_item as controller
 from ..schemas import menu_item as schema
@@ -21,6 +22,26 @@ def create(request: schema.MenuItemCreate, db: Session = Depends(get_db)):
 @router.get("/", response_model=list[schema.MenuItem])
 def read_all(db: Session = Depends(get_db)):
     return controller.read_all(db)
+
+
+# SEARCH (e.g. /menu_items/search?tag=vegetarian)
+@router.get("/search", response_model=list[schema.MenuItem])
+def search(
+    q: Optional[str] = Query(default=None, description="Text to match in name, description or ingredients"),
+    tag: Optional[str] = Query(default=None, description="Dietary tag, e.g. vegetarian, vegan, gluten-free"),
+    category_id: Optional[int] = Query(default=None),
+    max_price: Optional[float] = Query(default=None, ge=0),
+    available_only: bool = Query(default=True),
+    db: Session = Depends(get_db),
+):
+    return controller.search(
+        db,
+        q=q,
+        tag=tag,
+        category_id=category_id,
+        max_price=max_price,
+        available_only=available_only,
+    )
 
 
 # READ ONE

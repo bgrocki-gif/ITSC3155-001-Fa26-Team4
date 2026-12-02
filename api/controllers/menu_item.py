@@ -1,7 +1,9 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status, Response
 from ..models import menu_item as model
+from sqlalchemy import or_
 from sqlalchemy.exc import SQLAlchemyError
+from typing import Optional
 
 def create(db: Session, request):
     new_menu_item = model.MenuItem(
@@ -11,7 +13,8 @@ def create(db: Session, request):
         description=request.description,
         price=request.price,
         calories=request.calories,
-        available=request.available
+        available=request.available,
+        dietary_tags=request.dietary_tags
     )
     try:
         db.add(new_menu_item)
@@ -31,6 +34,41 @@ def read_all(db: Session):
         result = db.query(model.MenuItem).all()
     except SQLAlchemyError as e:
         error = str(e.__dict__['orig'])
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error
+        )
+    return result
+
+# SEARCH
+def search(
+    db: Session,
+    q: Optional[str] = None,
+    tag: Optional[str] = None,
+    category_id: Optional[int] = None,
+    max_price: Optional[float] = None,
+    available_only: bool = True,
+):
+    try:
+        query = db.query(model.MenuItem)
+        if q:
+            pattern = f"%{q}%"
+            query = query.filter(or_(
+                model.MenuItem.name.ilike(pattern),
+                model.MenuItem.description.ilike(pattern),
+                model.MenuItem.ingredients.ilike(pattern),
+            ))
+        if tag:
+            query = query.filter(model.MenuItem.dietary_tags.ilike(f"%{tag.strip()}%"))
+        if category_id is not None:
+            query = query.filter(model.MenuItem.category_id == category_id)
+        if max_price is not None:
+            query = query.filter(model.MenuItem.price <= max_price)
+        if available_only:
+            query = query.filter(model.MenuItem.available.is_(True))
+        result = query.all()
+    except SQLAlchemyError as e:
+        error = str(getattr(e, "orig", e))
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=error
