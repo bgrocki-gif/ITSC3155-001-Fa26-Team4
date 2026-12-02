@@ -29,4 +29,4 @@ def test_create_order(db_session):
     assert created_order is not None
     assert created_order.order_type == "DELIVERY"
     assert created_order.customer_name == "Alex Smith"
-    assert created_order.tracking_number is not NoneTRK-4"
+    assert created_order.tracking_number is not None
