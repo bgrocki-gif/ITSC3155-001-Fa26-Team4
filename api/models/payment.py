@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Numeric
+from sqlalchemy import Column, Integer, String, ForeignKey, Numeric, DateTime
 from ..dependencies.database import Base
+from datetime import datetime
 
 
 class Payment(Base):
@@ -11,3 +12,4 @@ class Payment(Base):
     method = Column(String(100), nullable=False)
     card_info = Column(String(100), nullable=True)
     status = Column(String(100), nullable=False)
+    created_at = Column(DateTime, default=datetime.now, nullable=False)

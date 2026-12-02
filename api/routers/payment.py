@@ -2,6 +2,7 @@ from decimal import Decimal
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
+from datetime import date
 
 from ..controllers import payment as payment_controller
 from ..dependencies.database import get_db
@@ -102,3 +103,15 @@ def delete_payment(payment_id: int, db: Session = Depends(get_db)):
             detail=f"Payment {payment_id} not found",
         )
     return None
+
+@router.get("/total-by-date")
+def get_payment_total_by_date(
+    payment_date: date = Query(...),
+    db: Session = Depends(get_db)
+):
+    return {
+        "date": payment_date,
+        "total": payment_controller.get_total_paid_amount_by_date(
+            db, payment_date
+        )
+    }

@@ -2,6 +2,7 @@ from decimal import Decimal
 from typing import List, Optional
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from datetime import date
 
 from ..models.payment import Payment as PaymentModel
 from ..schemas.payment import PaymentCreate, PaymentUpdate
@@ -77,3 +78,16 @@ def delete_payment(db: Session, payment_id: int) -> bool:
 def get_total_paid_amount(db: Session, status: str = "COMPLETED") -> Decimal:
     payments = db.query(PaymentModel).filter(PaymentModel.status == status).all()
     return sum((Decimal(str(p.amount)) for p in payments), Decimal("0.00"))
+
+def get_total_paid_amount_by_date(db: Session, payment_date: date) -> Decimal:
+    payments = db.query(PaymentModel).filter(
+        PaymentModel.status == "COMPLETED"
+    ).all()
+
+    total = Decimal("0.00")
+
+    for payment in payments:
+        if payment.created_at.date() == payment_date:
+            total += Decimal(str(payment.amount))
+
+    return total
