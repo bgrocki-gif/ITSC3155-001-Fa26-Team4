@@ -22,6 +22,7 @@ def test_create_order(db_session):
         order_type=SimpleNamespace(value="DELIVERY"),
         total=25.00,
         tracking_number="TRK-1001",
+        items=[],
     )
 
     created_order = controller.create(db_session, order_request)
