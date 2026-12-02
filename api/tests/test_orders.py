@@ -1,7 +1,7 @@
 from datetime import datetime
+from types import SimpleNamespace
 import pytest
 from ..controllers import order as controller
-from ..models import order as model
 
 
 @pytest.fixture
@@ -10,19 +10,18 @@ def db_session(mocker):
 
 
 def test_create_order(db_session):
-    order_data = {
-        "user_id": None,
-        "promo_id": None,
-        "order_date": datetime(2026, 12, 2, 10, 0),
-        "status": "PENDING",
-        "order_type": "DELIVERY",
-        "total": 25.00,
-        "tracking_number": "TRK-1001",
-    }
+    order_request = SimpleNamespace(
+        user_id=None,
+        promo_id=None,
+        promo_code=None,
+        order_date=datetime(2026, 12, 2, 10, 0),
+        status="PENDING",
+        order_type="DELIVERY",
+        total=25.00,
+        tracking_number="TRK-1001",
+    )
 
-    order_object = model.Order(**order_data)
-
-    created_order = controller.create(db_session, order_object)
+    created_order = controller.create(db_session, order_request)
 
     assert created_order is not None
     assert created_order.order_type == "DELIVERY"
