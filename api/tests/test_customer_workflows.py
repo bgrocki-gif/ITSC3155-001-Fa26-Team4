@@ -28,7 +28,7 @@ def _make_query_mock(db_session, first_result=None, all_result=None):
 def test_guest_order_creation_with_delivery_preference_and_tracking(mocker):
     db_session = mocker.Mock()
     guest_request = SimpleNamespace(
-        user_id=None,  # No account / sign-up required
+        user_id=None,
         promo_id=None,
         promo_code=None,
         customer_name="Guest Diner",
@@ -39,6 +39,7 @@ def test_guest_order_creation_with_delivery_preference_and_tracking(mocker):
         order_type=SimpleNamespace(value="DELIVERY"),
         total=18.50,
         tracking_number="TRK-GUEST-789",
+        items=[],   # <- add this
     )
 
     created = order_controller.create(db_session, guest_request)
@@ -117,11 +118,15 @@ def test_customer_can_submit_and_view_dish_review(mocker):
     db_session = mocker.Mock()
     _make_query_mock(
     db_session,
-    first_result=SimpleNamespace(
-        order_id=12,
+    review_in = SimpleNamespace(
         user_id=None,
-        customer_name="Guest Diner",
+        order_id=12,
+        item_id=None,
+        reviewer_name=None,   # <- add this
         tracking_number="TRK-ABC-123",
+        rating=5.0,
+        comment="Fresh vegetarian bowl and fast delivery!",
+        date=date.today(),
     ),
 )
 
