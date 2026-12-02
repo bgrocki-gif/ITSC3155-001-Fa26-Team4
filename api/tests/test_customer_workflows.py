@@ -30,6 +30,7 @@ def test_guest_order_creation_with_delivery_preference_and_tracking(mocker):
     guest_request = SimpleNamespace(
         user_id=None,  # No account / sign-up required
         promo_id=None,
+        promo_code=None,
         order_date=datetime(2026, 12, 2, 10, 0),
         status="PENDING",
         order_type="DELIVERY",
@@ -111,9 +112,12 @@ def test_customer_payment_creation_and_lookup(mocker):
 
 def test_customer_can_submit_and_view_dish_review(mocker):
     db_session = mocker.Mock()
+    _make_query_mock(db_session, first_result=SimpleNamespace(order_id=12, tracking_number="TRK-ABC-123"))
+
     review_in = SimpleNamespace(
         user_id=None,
         order_id=12,
+        tracking_number="TRK-ABC-123",
         rating=5.0,
         comment="Fresh vegetarian bowl and fast delivery!",
         date=date.today(),
