@@ -31,9 +31,12 @@ def test_guest_order_creation_with_delivery_preference_and_tracking(mocker):
         user_id=None,  # No account / sign-up required
         promo_id=None,
         promo_code=None,
+        customer_name="Guest Diner",
+        customer_phone="704-555-0144",
+        delivery_address="400 S Tryon St",
         order_date=datetime(2026, 12, 2, 10, 0),
         status="PENDING",
-        order_type="DELIVERY",
+        order_type=SimpleNamespace(value="DELIVERY"),
         total=18.50,
         tracking_number="TRK-GUEST-789",
     )
@@ -117,6 +120,7 @@ def test_customer_can_submit_and_view_dish_review(mocker):
     review_in = SimpleNamespace(
         user_id=None,
         order_id=12,
+        item_id=None,
         tracking_number="TRK-ABC-123",
         rating=5.0,
         comment="Fresh vegetarian bowl and fast delivery!",
