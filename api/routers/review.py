@@ -37,6 +37,12 @@ def dissatisfaction_insights(
     )
 
 
+# REVIEWS FOR A DISH
+@router.get("/dish/{item_id}", response_model=schema.DishReviews)
+def read_for_dish(item_id: int, db: Session = Depends(get_db)):
+    return controller.read_for_dish(db=db, item_id=item_id)
+
+
 # READ ONE
 @router.get("/{review_id}", response_model=schema.Review)
 def read_one(review_id: int, db: Session = Depends(get_db)):
