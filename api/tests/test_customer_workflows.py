@@ -115,7 +115,15 @@ def test_customer_payment_creation_and_lookup(mocker):
 
 def test_customer_can_submit_and_view_dish_review(mocker):
     db_session = mocker.Mock()
-    _make_query_mock(db_session, first_result=SimpleNamespace(order_id=12, tracking_number="TRK-ABC-123"))
+    _make_query_mock(
+    db_session,
+    first_result=SimpleNamespace(
+        order_id=12,
+        user_id=None,
+        customer_name="Guest Diner",
+        tracking_number="TRK-ABC-123",
+    ),
+)
 
     review_in = SimpleNamespace(
         user_id=None,
