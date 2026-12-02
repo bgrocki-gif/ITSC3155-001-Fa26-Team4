@@ -8,59 +8,67 @@ from ..models import menu_item_resource as requirement_model
 from ..models import resource as resource_model
 
 
+def reserve_ingredients(db: Session, item_id: int, quantity: int):
+    """Check stock for a menu item and deduct its ingredients.
+
+    Does not commit; the caller commits or rolls back.
+    """
+    # Find the ingredients required for the menu item
+    requirements = db.query(requirement_model.MenuItemResource).filter(
+        requirement_model.MenuItemResource.item_id == item_id
+    ).all()
+
+    if not requirements:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No ingredient requirements found for this menu item!"
+        )
+
+    # Check whether enough of each ingredient is available
+    insufficient = []
+    resources_to_update = []
+
+    for requirement in requirements:
+        resource = db.query(resource_model.Resource).filter(
+            resource_model.Resource.resource_id == requirement.resource_id
+        ).with_for_update().first()
+
+        if not resource:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Resource {requirement.resource_id} not found!"
+            )
+
+        required_quantity = requirement.quantity_required * quantity
+
+        if resource.quantity < required_quantity:
+            insufficient.append({
+                "ingredient": resource.name,
+                "required": float(required_quantity),
+                "available": float(resource.quantity)
+            })
+        else:
+            resources_to_update.append((resource, required_quantity))
+
+    # Reject the order item if ingredients are insufficient
+    if insufficient:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "message": "Insufficient ingredients to fulfill this order!",
+                "insufficient_ingredients": insufficient
+            }
+        )
+
+    # Deduct ingredients from inventory
+    for resource, required_quantity in resources_to_update:
+        resource.quantity -= required_quantity
+
+
 # CREATE
 def create(db: Session, request):
     try:
-        # Find the ingredients required for the menu item
-        requirements = db.query(requirement_model.MenuItemResource).filter(
-            requirement_model.MenuItemResource.item_id == request.item_id
-        ).all()
-
-        if not requirements:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No ingredient requirements found for this menu item!"
-            )
-
-        # Check whether enough of each ingredient is available
-        insufficient = []
-        resources_to_update = []
-
-        for requirement in requirements:
-            resource = db.query(resource_model.Resource).filter(
-                resource_model.Resource.resource_id == requirement.resource_id
-            ).with_for_update().first()
-
-            if not resource:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Resource {requirement.resource_id} not found!"
-                )
-
-            required_quantity = requirement.quantity_required * request.quantity
-
-            if resource.quantity < required_quantity:
-                insufficient.append({
-                    "ingredient": resource.name,
-                    "required": float(required_quantity),
-                    "available": float(resource.quantity)
-                })
-            else:
-                resources_to_update.append((resource, required_quantity))
-
-        # Reject the order item if ingredients are insufficient
-        if insufficient:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail={
-                    "message": "Insufficient ingredients to fulfill this order!",
-                    "insufficient_ingredients": insufficient
-                }
-            )
-
-        # Deduct ingredients from inventory
-        for resource, required_quantity in resources_to_update:
-            resource.quantity -= required_quantity
+        reserve_ingredients(db, request.item_id, request.quantity)
 
         # Create the order item
         new_item = model.OrderItem(

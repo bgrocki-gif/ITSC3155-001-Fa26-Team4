@@ -1,4 +1,6 @@
+import uuid
 from datetime import date, datetime, time
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional
 from fastapi import HTTPException, Response, status
 from sqlalchemy.exc import SQLAlchemyError
@@ -8,25 +10,74 @@ from ..models import menu_item as menu_item_model
 from ..models import order as model
 from ..models import order_item as order_item_model
 from ..models import payment as payment_model
+from . import order_item as order_item_controller
+from . import promotion as promotion_controller
 
 
-# CREATE
+# CREATE (customer checkout - no account required)
 def create(db: Session, request):
-    new_order = model.Order(
-        user_id=request.user_id,
-        promo_id=request.promo_id,
-        order_date=request.order_date,
-        status=request.status,
-        order_type=request.order_type,
-        total=request.total,
-        tracking_number=request.tracking_number,
-    )
-
     try:
+        promo = None
+        if request.promo_code:
+            promo = promotion_controller.validate_code(db, request.promo_code)
+
+        new_order = model.Order(
+            user_id=request.user_id,
+            promo_id=promo.promo_id if promo else None,
+            customer_name=request.customer_name,
+            customer_phone=request.customer_phone,
+            delivery_address=request.delivery_address,
+            order_date=datetime.now(),
+            status="PLACED",
+            order_type=request.order_type.value,
+            total=0,
+            tracking_number=_generate_tracking_number(),
+        )
         db.add(new_order)
+        db.flush()
+
+        subtotal = Decimal("0.00")
+        for line in request.items:
+            dish = (
+                db.query(menu_item_model.MenuItem)
+                .filter(menu_item_model.MenuItem.item_id == line.item_id)
+                .first()
+            )
+            if not dish:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Menu item {line.item_id} not found!",
+                )
+            if not dish.available:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"{dish.name} is currently unavailable!",
+                )
+
+            order_item_controller.reserve_ingredients(db, dish.item_id, line.quantity)
+
+            line_total = Decimal(str(dish.price)) * line.quantity
+            subtotal += line_total
+            db.add(
+                order_item_model.OrderItem(
+                    order_id=new_order.order_id,
+                    item_id=dish.item_id,
+                    quantity=line.quantity,
+                    subtotal=line_total,
+                )
+            )
+
+        discount = Decimal("0.00")
+        if promo:
+            discount = subtotal * Decimal(str(promo.discount_percent)) / Decimal("100")
+        new_order.total = (subtotal - discount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
         db.commit()
         db.refresh(new_order)
 
+    except HTTPException:
+        db.rollback()
+        raise
     except SQLAlchemyError as e:
         db.rollback()
         error = str(e.__dict__.get("orig", e))
@@ -36,6 +87,37 @@ def create(db: Session, request):
         )
 
     return new_order
+
+
+def _generate_tracking_number():
+    return "TRK-" + uuid.uuid4().hex[:10].upper()
+
+
+# TRACK BY TRACKING NUMBER
+def track(db: Session, tracking_number: str):
+    try:
+        order = (
+            db.query(model.Order)
+            .filter(model.Order.tracking_number == tracking_number)
+            .first()
+        )
+
+        if not order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No order found with that tracking number!",
+            )
+
+    except HTTPException:
+        raise
+    except SQLAlchemyError as e:
+        error = str(e.__dict__.get("orig", e))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error,
+        )
+
+    return order
 
 
 # READ ALL
@@ -105,7 +187,7 @@ def read_details(db: Session, order_id: int):
         for item in items:
             dish = (
                 db.query(menu_item_model.MenuItem)
-                .filter(menu_item_model.MenuItem.menu_item_id == item.menu_item_id)
+                .filter(menu_item_model.MenuItem.item_id == item.item_id)
                 .first()
             )
             detailed_items.append(

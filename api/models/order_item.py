@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, ForeignKey, Numeric
+from sqlalchemy.orm import relationship
 from ..dependencies.database import Base
 
 
@@ -10,3 +11,5 @@ class OrderItem(Base):
     item_id = Column(Integer, ForeignKey("menu_items.item_id"), nullable=True)
     quantity = Column(Integer, nullable=False)
     subtotal = Column(Numeric(10, 2), nullable=False)
+
+    menu_item = relationship("MenuItem", lazy="selectin")

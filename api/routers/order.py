@@ -43,6 +43,11 @@ def get_daily_revenue(
     return controller.daily_revenue(db=db, target_date=target_date)
 
 
+@router.get("/track/{tracking_number}", response_model=schema.OrderTracking)
+def track(tracking_number: str, db: Session = Depends(get_db)):
+    return controller.track(db=db, tracking_number=tracking_number)
+
+
 @router.get("/{order_id}/details")
 def read_details(order_id: int, db: Session = Depends(get_db)):
     return controller.read_details(db=db, order_id=order_id)
