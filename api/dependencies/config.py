@@ -3,6 +3,6 @@ class conf:
     db_name = "sandwich_maker_api"
     db_port = 3306
     db_user = "root"
-    db_password = "l1tfin11"
+    db_password = "lOO00Per302!.."
     app_host = "localhost"
     app_port = 8000
