@@ -13,19 +13,19 @@ openapi_tags = [
     },
     {
         "name": "2. Staff - Menus",
-        "description": "Step 5: Build and manage menus.",
+        "description": "Step 2: Build and manage menus.",
     },
     {
         "name": "3. Staff - Menu Categories",
-        "description": "Step 2: Create menu categories.",
+        "description": "Step 3: Create menu categories.",
     },
     {
         "name": "4. Staff - Menu Items",
-        "description": "Step 3: Create menu items/dishes.",
+        "description": "Step 4: Create menu items/dishes.",
     },
     {
         "name": "5. Staff - Menu Item Resources",
-        "description": "Step 4: Link resources to menu items.",
+        "description": "Step 5: Link resources to menu items.",
     },
     {
         "name": "6. Staff - Promotions",
