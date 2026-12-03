@@ -7,7 +7,7 @@ from ..dependencies.database import get_db
 
 
 router = APIRouter(
-    tags=["Menu Items"],
+    tags=["3. Staff - Menu Items"],
     prefix="/menu_items"
 )
 
