@@ -11,7 +11,7 @@ from ..schemas.payment import PaymentCreate, PaymentUpdate
 
 router = APIRouter(
     prefix="/payments",
-    tags=["Payments"],
+    tags=["10. Customer - Payments"],
 )
 
 
