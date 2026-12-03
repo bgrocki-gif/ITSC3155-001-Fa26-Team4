@@ -5,7 +5,7 @@ from ..schemas import menu_category as schema
 from ..dependencies.database import get_db
 
 router = APIRouter(
-    tags=["2. Staff - Menu Categories"],
+    tags=["3. Staff - Menu Categories"],
     prefix="/menu_categories"
 )
 
