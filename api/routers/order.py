@@ -9,7 +9,7 @@ from ..dependencies.database import get_db
 from ..schemas import order as schema
 
 router = APIRouter(
-    tags=["Orders"],
+    tags=["9. Customer - Orders"],
     prefix="/orders",
 )
 
