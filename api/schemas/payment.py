@@ -1,5 +1,6 @@
 from typing import Optional
 from pydantic import BaseModel
+from datetime import datetime
 
 class PaymentBase(BaseModel):
     order: int
@@ -20,6 +21,7 @@ class PaymentUpdate(BaseModel):
 
 class Payment(PaymentBase):
     payment_id: int
+    created_at: datetime
 
-    class ConfigDict:
-        from_attributes = True
+
+    model_config = {"from_attributes": True}

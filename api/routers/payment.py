@@ -23,6 +23,7 @@ def _to_payment_schema(payment_row) -> PaymentSchema:
         method=payment_row.method,
         card_info=payment_row.card_info,
         status=payment_row.status,
+        created_at=payment_row.created_at
     )
 
 
