@@ -1,4 +1,4 @@
-Watch the [FastAPI Uvicorn Setup Walkthrough](https://drive.google.com/file/d/12DQsRyRuPXNEDbJvxPvP1OhT1NCXmucQ/view?usp=sharing) for a visual guide.
+Watch the [API Walkthrough](https://drive.google.com/file/d/12DQsRyRuPXNEDbJvxPvP1OhT1NCXmucQ/view?usp=sharing) for a visual guide.
 ### Installing necessary packages:  
 * `pip install fastapi`
 * `pip install "uvicorn[standard]"`  
