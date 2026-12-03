@@ -6,7 +6,7 @@ from ..dependencies.database import get_db
 from ..schemas import review as schema
 
 router = APIRouter(
-    tags=["Reviews"],
+    tags=["11. Customer - Reviews"],
     prefix="/reviews",
 )
 
