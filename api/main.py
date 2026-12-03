@@ -12,20 +12,20 @@ openapi_tags = [
         "description": "Step 1: Create inventory resources first.",
     },
     {
+        "name": "2. Staff - Menus",
+        "description": "Step 5: Build and manage menus.",
+    },
+    {
         "name": "3. Staff - Menu Categories",
         "description": "Step 2: Create menu categories.",
     },
     {
-        "name": "3. Staff - Menu Items",
+        "name": "4. Staff - Menu Items",
         "description": "Step 3: Create menu items/dishes.",
     },
     {
-        "name": "4. Staff - Menu Item Resources",
+        "name": "5. Staff - Menu Item Resources",
         "description": "Step 4: Link resources to menu items.",
-    },
-    {
-        "name": "2. Staff - Menus",
-        "description": "Step 5: Build and manage menus.",
     },
     {
         "name": "6. Staff - Promotions",
