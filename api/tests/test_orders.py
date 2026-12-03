@@ -1,11 +1,7 @@
-from fastapi.testclient import TestClient
-from ..controllers import order as controller
-from ..main import app
+from datetime import datetime
+from types import SimpleNamespace
 import pytest
-from ..models import orders as model
-
-# Create a test client for the app
-client = TestClient(app)
+from ..controllers import order as controller
 
 
 @pytest.fixture
@@ -14,18 +10,24 @@ def db_session(mocker):
 
 
 def test_create_order(db_session):
-    # Create a sample order
-    order_data = {
-        "customer_name": "John Doe",
-        "description": "Test order"
-    }
+    order_request = SimpleNamespace(
+        user_id=None,
+        promo_id=None,
+        promo_code=None,
+        customer_name="Alex Smith",
+        customer_phone="704-555-0199",
+        delivery_address="9201 University City Blvd",
+        order_date=datetime(2026, 12, 2, 10, 0),
+        status="PENDING",
+        order_type=SimpleNamespace(value="DELIVERY"),
+        total=25.00,
+        tracking_number="TRK-1001",
+        items=[],
+    )
 
-    order_object = model.Order(**order_data)
+    created_order = controller.create(db_session, order_request)
 
-    # Call the create function
-    created_order = controller.create(db_session, order_object)
-
-    # Assertions
     assert created_order is not None
-    assert created_order.customer_name == "John Doe"
-    assert created_order.description == "Test order"
+    assert created_order.order_type == "DELIVERY"
+    assert created_order.customer_name == "Alex Smith"
+    assert created_order.tracking_number is not None
